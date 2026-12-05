@@ -1,4 +1,4 @@
--- This module serves as the root of the `WeakNullstellensatz` library.
+-- This module serves as the root of the `ManyValuedLogic` library.
 -- Import modules here that should be built as part of the library.
 import ManyValuedLogic.Signature
 import ManyValuedLogic.Formula

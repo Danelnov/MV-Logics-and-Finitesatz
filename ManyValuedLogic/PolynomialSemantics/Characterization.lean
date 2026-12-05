@@ -1,7 +1,6 @@
 import ManyValuedLogic.PolynomialSemantics.Consequence
 import ManyValuedLogic.PolynomialSemantics.Translation
 import ManyValuedLogic.Matrix.Consequence
-
 import Mathlib.Algebra.MvPolynomial.Basic
 
 open MvPolynomial

@@ -1,17 +1,41 @@
 import ManyValuedLogic.Algebra.Finitesatz
 import ManyValuedLogic.Logic
 
+/-!
+# Polynomial Consequence
+
+This file defines semantic consequence in terms of multivariate polynomials and relates it to
+the vanishing ideal of a set of points.
+
+## Main definitions
+
+* `ManyValuedLogic.polyConsequence`: A relation `polyConsequence A P f` which holds if every point
+  in `A^n` that is a zero of all polynomials in `P` is also a zero of `f`.
+
+## Main results
+
+* `ManyValuedLogic.polyConsequence_iff_mem_vanishingIdeal`: Polynomial consequence is equivalent
+  to belonging to the vanishing ideal of the common zeros of `P` in the grid.
+* `ManyValuedLogic.polyConsequence_iff_mem_span_add`: Over a finite grid, polynomial consequence
+  can be characterized by membership in the ideal sum of `span P` and the vanishing ideal of the
+  grid.
+* `ManyValuedLogic.polyConsequence.PropositionalLogic`: Polynomial consequence satisfies the
+  axioms of a propositional logic.
+-/
+
 open MvPolynomial
 
 namespace ManyValuedLogic
 
 variable {K σ : Type*} [Field K]
 
+/-- The polynomial consequence relation `P ⊨_A f`. -/
 def polyConsequence
     (A : Set K) (P : Set (MvPolynomial σ K)) (f : MvPolynomial σ K) :
     Prop :=
   ∀ x : σ → K, (∀ i, x i ∈ A) → (∀ p ∈ P, aeval x p = 0) → aeval x f = 0
 
+/-- Polynomial consequence depends only on the ideal spanned by the premises. -/
 theorem polyConsequence_iff_span (A : Set K) (P : Set (MvPolynomial σ K))
   (f : MvPolynomial σ K) :
   polyConsequence A P f ↔ polyConsequence A (Ideal.span P : Set _) f := by
@@ -37,12 +61,16 @@ section FinConsequence
 variable [Fintype σ] (A : Finset K) (P : Set (MvPolynomial σ K))
   (f : MvPolynomial σ K)
 
+/-- Characterization of polynomial consequence via the vanishing ideal of the zero locus on a
+finite grid. -/
 theorem polyConsequence_iff_mem_vanishingIdeal :
     polyConsequence A P f ↔
       f ∈ vanishingIdeal K (zeroLocusOn (fun _ => A) (Ideal.span P) : Set (σ → K)) := by
   rw [mem_vanishingIdeal_iff, polyConsequence_iff_span, polyConsequence]
   simp
 
+/-- Characterization of polynomial consequence via an ideal sum, utilizing the finite version of
+the Nullstellensatz. -/
 theorem polyConsequence_iff_mem_span_add :
     polyConsequence A P f ↔
         f ∈ Ideal.span P + vanishingIdeal K {x | ∀ i, x i ∈ A} := by
