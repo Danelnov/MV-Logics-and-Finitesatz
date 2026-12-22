@@ -34,7 +34,7 @@ This provides an alternative computational method, based on Gröbner bases, for 
 - [ ] Formalize the ideal membership characterization of logical consequence.
 - [ ] Formalize Lagrange interpolation for multivariate polynomials. At the time of writing, Mathlib only provides it for univariate polynomials. Because of this gap, `SymbolTranslation` was introduced to avoid relying on Lagrange interpolation.
 - [ ] Write a tactic to solve the logical consequence problem, building on [WuProver's GroebnerTactic](https://github.com/WuProver/GroebnerTactic).
-- [ ] Document the code and generate the API documentation with [doc-gen4](https://github.com/leanprover/doc-gen4).
+- [x] Document the code and generate the API documentation with [doc-gen4](https://github.com/leanprover/doc-gen4).
 
 ## References
 
