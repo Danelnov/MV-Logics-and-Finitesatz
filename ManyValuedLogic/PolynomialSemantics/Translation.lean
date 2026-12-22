@@ -27,10 +27,13 @@ open MvPolynomial
 namespace MvPolynomial
 
 /-- The evaluation of a bound polynomial is the composition of evaluations. -/
-theorem eval_bind₁ {R σ τ : Type*} [CommSemiring R] (x : τ → R)
+theorem eval_aeval {R σ τ : Type*} [CommSemiring R] (x : τ → R)
     (g : σ → MvPolynomial τ R) (p : MvPolynomial σ R) :
-    eval x (bind₁ g p) = eval (fun i => eval x (g i)) p :=
-  eval₂Hom_bind₁ (RingHom.id R) x g p
+    eval x (aeval g p) = eval (fun i => eval x (g i)) p := by
+  have eval_comp_C : ∀ {σ} {x : σ → R}, (eval x).comp C = RingHom.id R := by
+    intros; ext; simp [eval_C]
+  simp [map_aeval g (eval x) p]
+  rw [eval₂_eq_eval_map, eval_comp_C, map_id]
 
 end MvPolynomial
 
@@ -60,7 +63,7 @@ attribute [coe] SymbolTranslation.translator
 noncomputable def translate (T : SymbolTranslation e M) :
     Formula S Atom → MvPolynomial Atom K
   | .var a => X a
-  |.oper o args => bind₁ (fun i => T.translate (args i)) (T o)
+  |.oper o args => aeval (fun i => T.translate (args i)) (T o)
 
 /-- The main correctness theorem for formula translation. -/
 theorem eval_translate (v : Atom → Truth) (φ : Formula S Atom) (T : SymbolTranslation e M) :
@@ -69,7 +72,7 @@ theorem eval_translate (v : Atom → Truth) (φ : Formula S Atom) (T : SymbolTra
   | var a =>
     simp [translate, LogicalMatrix.eval]
   | oper o args ih =>
-    simp only [translate, LogicalMatrix.eval, eval_bind₁, ih]
+    simp only [translate, LogicalMatrix.eval, eval_aeval, ih]
     exact T.eval_translator o _
 
 end SymbolTranslation
