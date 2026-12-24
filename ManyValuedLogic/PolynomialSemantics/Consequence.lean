@@ -1,5 +1,7 @@
 import ManyValuedLogic.Algebra.Finitesatz
 import ManyValuedLogic.Logic
+import Mathlib.Algebra.MvPolynomial.Variables
+import Mathlib.Algebra.MvPolynomial.Rename
 
 /-!
 # Polynomial Consequence
@@ -56,6 +58,7 @@ theorem polyConsequence_iff_span (A : Set K) (P : Set (MvPolynomial σ K))
     | add p₁ p₂ hp₁ hp₂ ih₁ ih₂ => simp [ih₁, ih₂]
     | smul p₁ p₂ hp₂ ih => simp [ih]
 
+
 section FinConsequence
 
 variable [Fintype σ] (A : Finset K) (P : Set (MvPolynomial σ K))
@@ -78,6 +81,53 @@ theorem polyConsequence_iff_mem_span_add :
     rw [vanishingIdeal_zeroLocus_eq_ideal_sum]
 
 end FinConsequence
+
+section Restrict
+
+-- TODO: make the documentation for this
+
+variable {τ : Type*} {A : Set K}
+  (ι : τ ↪ σ)
+  {P : Set (MvPolynomial σ K)} {f : MvPolynomial σ K}
+  {P' : Set (MvPolynomial τ K)} {f' : MvPolynomial τ K}
+
+omit [Field K] in
+private lemma exists_extend_mem (a₀ : K) (ha₀ : a₀ ∈ A)
+    (b : τ → K) (hb : ∀ i, b i ∈ A) :
+    ∃ w : σ → K, (∀ i, w i ∈ A) ∧ w ∘ ι = b := by
+  exists (Function.extend ι b (fun _ => a₀))
+  refine ⟨fun i => ?_, Function.extend_comp ι.injective b _⟩
+  by_cases h : ∃ j, ι j = i
+  . obtain ⟨j, rfl⟩ := h
+    rw [ι.injective.extend_apply] 
+    exact hb j
+  . rw [Function.extend_apply' _ _ _ h]
+    exact ha₀
+
+theorem polyConsequence_iff_restrict (hA : A.Nonempty)
+    (hP : P = rename ι '' P') (hf : f = rename ι f') :
+    polyConsequence A P f ↔ polyConsequence A P' f' :=  by
+  constructor
+  . intro h b hb hP'
+    obtain ⟨a₀, ha₀⟩ := hA
+    obtain ⟨w, hw, rfl⟩ := exists_extend_mem ι a₀ ha₀ b hb
+    simp [polyConsequence, hf, hP, aeval_rename] at h
+    simp [← aeval_rename] at hP'
+    exact h w hw hP'
+  . intro h w hw hP'
+    simp [hf, hP, aeval_rename] at ⊢ hP'
+    refine h _ (fun i => hw (ι i)) ?_ 
+    . simp [← aeval_rename]; exact hP'
+
+theorem polyConsequence_iff_restrict_mem_span_add
+    [Fintype τ] (A : Finset K) (hA : A.Nonempty) 
+    (hP : P = rename ι '' P') (hf : f = rename ι f') :
+    polyConsequence A P f ↔ 
+      f' ∈ Ideal.span P' + vanishingIdeal K {x | ∀ i, x i ∈ A} := by
+    rw [polyConsequence_iff_restrict ι hA hP hf]
+    rw [polyConsequence_iff_mem_span_add A P' f']
+
+end Restrict
 
 variable (A : Set K) {P Q : Set (MvPolynomial σ K)} {f g : MvPolynomial σ K}
 
